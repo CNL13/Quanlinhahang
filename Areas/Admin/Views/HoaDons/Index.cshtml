@@ -1,0 +1,44 @@
+@model IEnumerable<Quanlinhahang.Models.HoaDon>
+<h4>Danh sách hóa đơn</h4>
+
+<form method="get" class="mb-3">
+  <div class="row g-2">
+    <div class="col-auto">
+      <select name="status" class="form-select">
+        <option value="">-- Tất cả --</option>
+        <option value="Đã thanh toán" selected="@(ViewBag.Status as string == "Đã thanh toán")">Đã thanh toán</option>
+        <option value="Chưa thanh toán" selected="@(ViewBag.Status as string == "Chưa thanh toán")">Chưa thanh toán</option>
+      </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-secondary">Lọc</button></div>
+  </div>
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr><th>ID</th><th>Khách hàng</th><th>Ngày lập</th><th>Tổng tiền</th><th>VAT</th><th>Loại DV</th><th>Trạng thái</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.HoaDonID</td>
+                <td>@item.DatBan?.KhachHang?.HoTen</td>
+                <td>@item.NgayLap.ToString("dd/MM/yyyy")</td>
+                <td>@string.Format("{0:N0} đ", item.TongTien)</td>
+                <td>@(item.VAT?.ToString() ?? "-")</td>
+                <td>@(item.LoaiDichVu ?? "-")</td>
+                <td>@item.TrangThaiThanhToan</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.HoaDonID" class="btn btn-sm btn-info">VAT/DV</a>
+                    <form asp-action="MarkPaid" asp-route-id="@item.HoaDonID" method="post" style="display:inline">
+                        <button class="btn btn-sm btn-success">Đã thanh toán</button>
+                    </form>
+                    <form asp-action="MarkUnpaid" asp-route-id="@item.HoaDonID" method="post" style="display:inline">
+                        <button class="btn btn-sm btn-secondary">Chưa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

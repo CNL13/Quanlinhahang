@@ -1,0 +1,31 @@
+﻿@model IEnumerable<Quanlinhahang.Models.MonAn>
+<h4>Danh sách món ăn</h4>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Thêm món ăn</a>
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr><th>Tên món</th><th>Danh mục</th><th>Giá</th><th>Ảnh</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TenMon</td>
+                <td>@item.DanhMuc?.TenDanhMuc</td>
+                <td>@string.Format("{0:N0} đ", item.DonGia)</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.HinhAnhURL))
+                    {
+                        <img src="@item.HinhAnhURL" style="width:80px;height:60px;object-fit:cover" />
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.MonAnID" class="btn btn-sm btn-warning">Sửa</a>
+                    <form asp-action="Delete" asp-route-id="@item.MonAnID" method="post" style="display:inline">
+                        <button class="btn btn-sm btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

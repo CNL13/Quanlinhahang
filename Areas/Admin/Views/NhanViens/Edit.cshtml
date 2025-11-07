@@ -1,0 +1,12 @@
+@model Quanlinhahang.Models.NhanVien
+<h4>Sửa nhân viên</h4>
+<form asp-action="Edit" method="post">
+  <input type="hidden" asp-for="NhanVienID"/>
+  <div class="mb-3"><label>Họ tên</label><input asp-for="HoTen" class="form-control"/></div>
+  <div class="mb-3"><label>SĐT</label><input asp-for="SoDienThoai" class="form-control"/></div>
+  <div class="mb-3"><label>Chức vụ</label><input asp-for="ChucVu" class="form-control"/></div>
+  <div class="mb-3"><label>Ngày vào làm</label><input asp-for="NgayVaoLam" type="date" class="form-control"/></div>
+  <div class="mb-3"><label>Trạng thái</label><input asp-for="TrangThai" class="form-control"/></div>
+  <button class="btn btn-primary">Lưu</button>
+  <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

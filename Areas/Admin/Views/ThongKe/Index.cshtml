@@ -1,0 +1,39 @@
+﻿<h4>Thống kê doanh số</h4>
+<div class="row">
+    <div class="col-md-8">
+        <canvas id="revenueChart"></canvas>
+    </div>
+    <div class="col-md-4">
+        <canvas id="usedPercentChart"></canvas>
+        <div id="usedInfo" class="mt-3 text-muted"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (async function(){
+          const revRes = await fetch('@Url.Action("RevenueLast12Months")');
+          const revData = await revRes.json();
+          const labels = revData.map(x => x.label);
+          const values = revData.map(x => x.value);
+
+          new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: { labels, datasets: [{ label: 'Doanh thu (12 tháng)', data: values, borderWidth: 2 }] }
+          });
+
+          const pRes = await fetch('@Url.Action("CustomerUsedAccountPercent")');
+          const pData = await pRes.json();
+          document.getElementById('usedInfo').innerText =
+            `Tổng KH: ${pData.totalKH} | KH có tài khoản: ${pData.coTaiKhoan} | Tỷ lệ: ${pData.percent}%`;
+
+          new Chart(document.getElementById('usedPercentChart'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Có tài khoản', 'Chưa có tài khoản'],
+              datasets: [{ data: [pData.coTaiKhoan, pData.totalKH - pData.coTaiKhoan] }]
+            }
+          });
+        })();
+    </script>
+}
