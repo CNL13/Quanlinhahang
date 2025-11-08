@@ -1,0 +1,49 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model IEnumerable<Quanlinhahang.Models.KhachHang>
+
+<h4>Khách hàng</h4>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">Chưa có khách hàng nào.</div>
+}
+else
+{
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th style="width:80px;">ID</th>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>SĐT</th>
+                <th>Địa chỉ</th>
+                <th style="width:160px;">Hạng thành viên</th>
+                <th style="width:120px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                <tr>
+                    <td>@k.KhachHangID</td>
+                    <td>@k.HoTen</td>
+                    <td>@k.Email</td>
+                    <td>@k.SoDienThoai</td>
+                    <td>@k.DiaChi</td>
+                    <td>@(k.HangThanhVien?.TenHang ?? "Thường")</td>
+                    <td>
+                        <form asp-area="Admin"
+                              asp-controller="KhachHangs"
+                              asp-action="Delete"
+                              asp-route-id="@k.KhachHangID"
+                              method="post"
+                              asp-antiforgery="true"
+                              onsubmit="return confirm('Xóa khách hàng @k.HoTen ?');">
+                            <button class="btn btn-sm btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

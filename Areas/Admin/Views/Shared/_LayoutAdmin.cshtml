@@ -1,24 +1,78 @@
-﻿<!DOCTYPE html>
-<html>
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <title>Quản trị nhà hàng</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <style>
+        /* Màu chữ mặc định cho link trong navbar dark */
+        .navbar-dark .navbar-nav .nav-link {
+            color: rgba(255,255,255,.75);
+            transition: color .15s ease-in-out;
+        }
+        /* Hover: vàng */
+        .navbar-dark .navbar-nav .nav-link:hover,
+        .navbar-dark .navbar-nav .nav-link:focus {
+            color: #ffc107 !important; /* vàng */
+            text-decoration: none;
+        }
+        /* Active: vàng + đậm nhẹ */
+        .navbar-dark .navbar-nav .nav-link.active {
+            color: #ffc107 !important;
+            font-weight: 600;
+        }
+        /* Tùy chọn: gạch vàng mảnh dưới link khi active/hover */
+        .navbar-dark .navbar-nav .nav-link.active::after,
+        .navbar-dark .navbar-nav .nav-link:hover::after {
+            content: "";
+            display: block;
+            height: 2px;
+            background: #ffc107;
+            margin-top: 2px;
+            border-radius: 2px;
+        }
+    </style>
 </head>
 <body class="bg-light">
+    @{
+        // Lấy controller hiện tại để set 'active'
+        var area = (string?)ViewContext.RouteData.Values["area"] ?? "";
+        var ctrl = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+        Func<string, string> active = c =>
+        area.Equals("Admin", StringComparison.OrdinalIgnoreCase) &&
+        ctrl.Equals(c, StringComparison.OrdinalIgnoreCase)
+        ? "active" : "";
+    }
+
     <nav class="navbar navbar-expand navbar-dark bg-dark">
-        <a class="navbar-brand ms-3" asp-area="Admin" asp-controller="Home" asp-action="Index">Admin</a>
+        <a class="navbar-brand ms-3"
+           asp-area="Admin" asp-controller="Home" asp-action="Index">Admin</a>
+
         <div class="navbar-nav">
-            <a class="nav-link" asp-area="Admin" asp-controller="NhanViens" asp-action="Index">Nhân viên</a>
-            <a class="nav-link" asp-area="Admin" asp-controller="KhachHangs" asp-action="Index">Khách hàng</a>
-            <a class="nav-link" asp-area="Admin" asp-controller="MonAns" asp-action="Index">Menu</a>
-            <a class="nav-link" asp-area="Admin" asp-controller="HoaDons" asp-action="Index">Hóa đơn</a>
-            <a class="nav-link" asp-area="Admin" asp-controller="ThongKe" asp-action="Index">Doanh số</a>
+            <a class="nav-link @active("NhanViens")"
+               asp-area="Admin" asp-controller="NhanViens" asp-action="Index">Nhân viên</a>
+
+            <a class="nav-link @active("KhachHangs")"
+               asp-area="Admin" asp-controller="KhachHangs" asp-action="Index">Khách hàng</a>
+
+            <a class="nav-link @active("MonAns")"
+               asp-area="Admin" asp-controller="MonAns" asp-action="Index">Menu</a>
+
+            <a class="nav-link @active("HoaDons")"
+               asp-area="Admin" asp-controller="HoaDons" asp-action="Index">Hóa đơn</a>
+
+            <a class="nav-link @active("ThongKe")"
+               asp-area="Admin" asp-controller="ThongKe" asp-action="Index">Doanh số</a>
         </div>
     </nav>
+
     <div class="container my-4">
         @RenderBody()
     </div>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @RenderSection("Scripts", required: false)

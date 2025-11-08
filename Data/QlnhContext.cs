@@ -20,7 +20,7 @@ public partial class QlnhContext : DbContext
 
     public virtual DbSet<DatBan> DatBans { get; set; }
 
-    public virtual DbSet<HangThanhVien> HangThanhViens { get; set; }
+    public virtual DbSet<HangThanhVien> HangThanhViens { get; set; } = default!;
 
     public virtual DbSet<HoaDon> HoaDons { get; set; }
 

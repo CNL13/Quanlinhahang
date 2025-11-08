@@ -10,13 +10,6 @@ builder.Services.AddDbContext<QlnhContext>(options =>
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<Quanlinhahang.Data.QlnhContext>();
-    Console.WriteLine(await db.Database.CanConnectAsync() ? "DB OK" : "DB FAIL");
-}
-
-
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

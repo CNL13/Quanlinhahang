@@ -1,27 +1,76 @@
-﻿@model IEnumerable<Quanlinhahang.Models.MonAn>
-<h4>Danh sách món ăn</h4>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Thêm món ăn</a>
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using System.Collections.Generic
+@using System.Globalization
+@model IEnumerable<Quanlinhahang.Models.MonAn>
 
-<table class="table table-bordered table-hover">
+@{
+    ViewData["Title"] = "Danh sách món ăn";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    // Controller đã set: ViewBag.DanhMuc = Dictionary<int, string>
+    var dm = ViewBag.DanhMuc as IDictionary<int, string> ?? new Dictionary<int, string>();
+}
+
+<h4>Danh sách món ăn</h4>
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert alert-success">@TempData["ok"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a class="btn btn-primary"
+       asp-area="Admin" asp-controller="MonAns" asp-action="Create">+ Thêm món ăn</a>
+</div>
+
+<table class="table table-bordered table-hover align-middle">
     <thead>
-        <tr><th>Tên món</th><th>Danh mục</th><th>Giá</th><th>Ảnh</th><th></th></tr>
+        <tr>
+            <th style="min-width:260px;">Tên món</th>
+            <th style="width:180px;">Danh mục</th>
+            <th style="width:140px;">Giá</th>
+            <th style="width:140px;">Ảnh</th>
+            <th style="width:120px;"></th>
+        </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var m in Model ?? Enumerable.Empty<Quanlinhahang.Models.MonAn>())
         {
             <tr>
-                <td>@item.TenMon</td>
-                <td>@item.DanhMuc?.TenDanhMuc</td>
-                <td>@string.Format("{0:N0} đ", item.DonGia)</td>
                 <td>
-                    @if (!string.IsNullOrEmpty(item.HinhAnhURL))
+                    <div class="fw-500">@m.TenMon</div>
+                    @if (!string.IsNullOrWhiteSpace(m.MoTa))
                     {
-                        <img src="@item.HinhAnhURL" style="width:80px;height:60px;object-fit:cover" />
+                        <div class="text-muted small">@m.MoTa</div>
                     }
                 </td>
+
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.MonAnID" class="btn btn-sm btn-warning">Sửa</a>
-                    <form asp-action="Delete" asp-route-id="@item.MonAnID" method="post" style="display:inline">
+                    @(dm.TryGetValue(m.DanhMucID, out var tenDm) ? tenDm : "")
+                </td>
+
+                <td>
+                    @string.Format(vi, "{0:N0} đ", m.DonGia)
+                </td>
+
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(m.HinhAnhURL))
+                    {
+                        <img src="@m.HinhAnhURL" alt="@m.TenMon" class="thumb" />
+                    }
+                    else
+                    {
+                        <div class="thumb placeholder d-flex align-items-center justify-content-center text-muted">—</div>
+                    }
+                </td>
+
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-warning me-1"
+                       asp-area="Admin" asp-controller="MonAns" asp-action="Edit" asp-route-id="@m.MonAnID">Sửa</a>
+
+                    <form class="d-inline"
+                          asp-area="Admin" asp-controller="MonAns" asp-action="Delete" asp-route-id="@m.MonAnID"
+                          method="post" asp-antiforgery="true"
+                          onsubmit="return confirm('Xóa món @m.TenMon ?');">
                         <button class="btn btn-sm btn-danger">Xóa</button>
                     </form>
                 </td>
@@ -29,3 +78,22 @@
         }
     </tbody>
 </table>
+
+<style>
+    .thumb {
+        height: 64px;
+        width: 96px;
+        object-fit: cover;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+        .thumb.placeholder {
+            background: #f8f9fa;
+        }
+
+    .fw-500 {
+        font-weight: 500;
+    }
+</style>
